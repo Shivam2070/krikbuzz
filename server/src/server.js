@@ -2,6 +2,7 @@ import 'dotenv/config';
 import http from 'node:http';
 import mongoose from 'mongoose';
 import { startSimulator } from './simulator/runner.js';
+import { attachWs } from './ws/hub.js';
 
 const PORT = process.env.PORT || 4000;
 
@@ -10,6 +11,7 @@ const { default: app } = await import('./app.js');
 
 // The WebSocket hub will attach to this server later
 const server = http.createServer(app);
+attachWs(server);
 
 try {
   await mongoose.connect(process.env.MONGO_URI);
