@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import http from 'node:http';
 import mongoose from 'mongoose';
+import { startSimulator } from './simulator/runner.js';
 
 const PORT = process.env.PORT || 4000;
 
@@ -13,6 +14,7 @@ const server = http.createServer(app);
 try {
   await mongoose.connect(process.env.MONGO_URI);
   console.log('MongoDB connected');
+  await startSimulator();
   server.listen(PORT, () => console.log(`API on http://localhost:${PORT}`));
 } catch (err) {
   console.error('Startup failed:', err.message);
