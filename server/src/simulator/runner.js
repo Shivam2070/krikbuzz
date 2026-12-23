@@ -1,6 +1,7 @@
 import { EventEmitter } from 'node:events';
 import Ball from '../models/Ball.js';
 import { newState, playBall, randomOutcome } from './engine.js';
+import { templateLine } from '../ai/templates.js';
 
 export const events = new EventEmitter();
 let seq = 0;
@@ -21,7 +22,7 @@ export function openOver() {
 async function saveNextBall() {
   const result = playBall(state, randomOutcome());
   bowling = result.ball;
-  const doc = await Ball.create({ ...result.ball, matchId: 'demo', seq: seq + 1, state: result.state });
+  const doc = await Ball.create({ ...result.ball, commentary: templateLine(result.ball), matchId: 'demo', seq: seq + 1, state: result.state });
   seq = doc.seq;
   state = result.state;
   // keep storage small on the free tier

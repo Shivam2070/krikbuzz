@@ -6,6 +6,7 @@ const ballSchema = new mongoose.Schema(
     over: Number, ball: Number, battingTeam: String, batter: String, bowler: String,
     runs: Number, extras: Number, extraType: String, wicket: Boolean,
     score: Object,
+    commentary: String,
     state: Object, // used to resume after a restart
   },
   { timestamps: true }

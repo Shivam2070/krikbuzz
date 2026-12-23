@@ -3,6 +3,7 @@ import http from 'node:http';
 import mongoose from 'mongoose';
 import { startSimulator } from './simulator/runner.js';
 import { attachWs } from './ws/hub.js';
+import './ai/commentary.js';
 
 const PORT = process.env.PORT || 4000;
 

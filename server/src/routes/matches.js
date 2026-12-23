@@ -1,24 +1,28 @@
 import { Router } from 'express';
 import Ball from '../models/Ball.js';
+import Prediction from '../models/Prediction.js';
+import Message from '../models/Message.js';
+import User from '../models/User.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { TEAMS } from '../simulator/engine.js';
-import { bowlNext, openOver } from '../simulator/runner.js';
-import Prediction from '../models/Prediction.js';
+import { bowlNext, openOver, events } from '../simulator/runner.js';
 import { BUCKETS } from '../predictions/scoring.js';
+import { allowRate, isAbusive } from '../chat/guard.js';
+import { askMatch } from '../ai/ask.js';
 
 const router = Router();
 const HIDDEN = '-_id -state -__v -updatedAt';
+
+router.param('id', (req, res, next, id) => {
+  if (id !== 'demo') return res.status(404).json({ error: 'Match not found' });
+  next();
+});
 
 router.get('/', async (req, res) => {
   const last = await Ball.findOne({ matchId: 'demo' }).sort({ seq: -1 }).lean();
   res.json({
     matches: [{ id: 'demo', teams: TEAMS.map((t) => t.name), status: 'live', score: last?.score ?? null }],
   });
-});
-
-router.param('id', (req, res, next, id) => {
-  if (id !== 'demo') return res.status(404).json({ error: 'Match not found' });
-  next();
 });
 
 router.get('/:id/balls', async (req, res) => {
@@ -76,6 +80,41 @@ router.get('/:id/leaderboard', async (req, res) => {
       rank: i + 1, userId: r._id, name: r.user[0]?.name ?? 'Fan', points: r.points,
     })),
   });
+});
+
+router.get('/:id/chat', async (req, res) => {
+  const messages = await Message.find({ matchId: 'demo' }).sort({ createdAt: -1 }).limit(50).lean();
+  res.json({ messages: messages.reverse() });
+});
+
+router.post('/:id/chat', requireAuth, async (req, res) => {
+  const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+  if (!text || text.length > 200) {
+    return res.status(400).json({ error: 'Message must be 1 to 200 characters' });
+  }
+  if (!allowRate(req.user.id)) {
+    return res.status(429).json({ error: 'Slow down: 5 messages per 10 seconds' });
+  }
+  if (await isAbusive(text)) {
+    return res.status(422).json({ error: 'Message blocked by moderation' });
+  }
+  const user = await User.findById(req.user.id).lean();
+  if (!user) return res.status(401).json({ error: 'Login required' });
+
+  const message = await Message.create({ matchId: 'demo', userId: user._id, name: user.name, text });
+  events.emit('chat', message.toObject());
+  res.status(201).json({ message });
+});
+
+router.post('/:id/ask', requireAuth, async (req, res) => {
+  const question = typeof req.body?.question === 'string' ? req.body.question.trim() : '';
+  if (!question || question.length > 200) {
+    return res.status(400).json({ error: 'Question must be 1 to 200 characters' });
+  }
+  if (!allowRate(`ask:${req.user.id}`)) {
+    return res.status(429).json({ error: 'Too many questions, wait a few seconds' });
+  }
+  res.json({ answer: await askMatch(question) });
 });
 
 export default router;

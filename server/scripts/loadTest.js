@@ -5,8 +5,9 @@ const seen = new Map(); // seq -> arrival times
 
 const sockets = Array.from({ length: 50 }, () => {
   const ws = new WebSocket(url);
-  ws.on('message', (raw) => {
-    const { seq } = JSON.parse(raw);
+    ws.on('message', (raw) => {
+    const { type, seq } = JSON.parse(raw);
+    if (type !== 'ball') return;
     if (!seen.has(seq)) seen.set(seq, []);
     seen.get(seq).push(Date.now());
   });
@@ -24,7 +25,10 @@ setTimeout(() => {
   const last = Math.max(...seen.keys());
   const got = [];
   const ws = new WebSocket(`${url}&since=${last - 10}`);
-  ws.on('message', (raw) => got.push(JSON.parse(raw).seq));
+    ws.on('message', (raw) => {
+    const { type, seq } = JSON.parse(raw);
+    if (type === 'ball') got.push(seq);
+  });
   setTimeout(() => {
     const ok = got[0] === last - 9 && got.every((s, i) => i === 0 || s === got[i - 1] + 1);
     console.log(`Replay ${ok ? 'OK' : 'FAILED'}: ${got.length} balls in order`);

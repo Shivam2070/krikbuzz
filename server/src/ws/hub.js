@@ -22,6 +22,15 @@ events.on('ball', (ball) => {
   }
 });
 
+export const viewerCount = () => clients.size;
+
+events.on('commentary', (line) => {
+  const data = JSON.stringify({ type: 'commentary', ...line });
+  for (const { ws } of clients) {
+    if (ws.readyState === WebSocket.OPEN) ws.send(data);
+  }
+});
+
 export function attachWs(server) {
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 1024 });
 
