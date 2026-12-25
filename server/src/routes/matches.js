@@ -21,7 +21,13 @@ router.param('id', (req, res, next, id) => {
 router.get('/', async (req, res) => {
   const last = await Ball.findOne({ matchId: 'demo' }).sort({ seq: -1 }).lean();
   res.json({
-    matches: [{ id: 'demo', teams: TEAMS.map((t) => t.name), status: 'live', score: last?.score ?? null }],
+    matches: [{
+      id: 'demo',
+      teams: TEAMS.map((t) => t.name),
+      status: 'live',
+      lastSeq: last?.seq ?? 0,
+      score: last?.score ?? null,
+    }],
   });
 });
 

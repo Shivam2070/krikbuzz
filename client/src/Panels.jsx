@@ -1,0 +1,149 @@
+import { useEffect, useState } from 'react';
+import { api } from './api';
+
+const BASE = '/api/matches/demo';
+
+function usePoll(path, ms) {
+  const [state, setState] = useState({ data: null, error: '' });
+  useEffect(() => {
+    const load = () =>
+      api(path)
+        .then((data) => setState({ data, error: '' }))
+        .catch((e) => setState((s) => ({ ...s, error: e.message })));
+    load();
+    const timer = setInterval(load, ms);
+    return () => clearInterval(timer);
+  }, [path, ms]);
+  return state;
+}
+
+export function Auth({ onLogin }) {
+  const [signup, setSignup] = useState(false);
+  const [error, setError] = useState('');
+
+  async function submit(e) {
+    e.preventDefault();
+    setError('');
+    const body = Object.fromEntries(new FormData(e.target));
+    try {
+      const { token } = await api(`/api/auth/${signup ? 'signup' : 'login'}`, { body });
+      onLogin(token);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  return (
+    <form className="card" onSubmit={submit}>
+      <h2>{signup ? 'Sign up' : 'Log in'} to play and chat</h2>
+      {signup && <input name="name" placeholder="Name" aria-label="Name" required />}
+      <input name="email" type="email" placeholder="Email" aria-label="Email" required />
+      <input name="password" type="password" placeholder="Password" aria-label="Password" minLength="6" required />
+      <button>{signup ? 'Sign up' : 'Log in'}</button>
+      <button type="button" className="link" onClick={() => setSignup(!signup)}>
+        {signup ? 'I have an account' : 'Create an account'}
+      </button>
+      <p role="alert">{error}</p>
+    </form>
+  );
+}
+
+export function Predictions({ token }) {
+  const { data: open, error } = usePoll(`${BASE}/predictions/open`, 3000);
+  const [note, setNote] = useState('');
+
+  async function predict(bucket) {
+    try {
+      await api(`${BASE}/predictions`, { token, body: { ...open, bucket } });
+      setNote(`Saved ${bucket} for over ${open.over}`);
+    } catch (e) {
+      setNote(e.message);
+    }
+  }
+
+  return (
+    <section className="card">
+      <h2>Runs in over {open?.over ?? '…'}?</h2>
+      {['0-5', '6-10', '11+'].map((b) => (
+        <button key={b} disabled={!open} onClick={() => predict(b)}>{b}</button>
+      ))}
+      <p role="status">{error || note}</p>
+    </section>
+  );
+}
+
+export function Leaderboard() {
+  const { data, error } = usePoll(`${BASE}/leaderboard`, 5000);
+  return (
+    <section className="card">
+      <h2>Leaderboard</h2>
+      {error && <p role="alert">{error}</p>}
+      {!data && !error && <p>Loading…</p>}
+      {data?.leaderboard.length === 0 && <p>No points yet. Make a prediction!</p>}
+      <ol>
+        {data?.leaderboard.map((r) => <li key={r.userId}>{r.name}: {r.points}</li>)}
+      </ol>
+    </section>
+  );
+}
+
+function TextForm({ label, onSend }) {
+  const [text, setText] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      await onSend(text);
+      setText('');
+    } catch (err) {
+      setError(err.message);
+    }
+    setBusy(false);
+  }
+
+  return (
+    <form onSubmit={submit}>
+      <input value={text} onChange={(e) => setText(e.target.value)} aria-label={label} placeholder={label} maxLength="200" required />
+      <button disabled={busy}>{busy ? 'Sending…' : 'Send'}</button>
+      <p role="alert">{error}</p>
+    </form>
+  );
+}
+
+export function Chat({ token, messages, status }) {
+  const [history, setHistory] = useState([]);
+  useEffect(() => {
+    if (status === 'live') api(`${BASE}/chat`).then((d) => setHistory(d.messages)).catch(() => {});
+  }, [status]);
+
+  const all = [...history, ...messages.filter((m) => !history.some((h) => h._id === m.id))];
+
+  return (
+    <section className="card">
+      <h2>Fan chat</h2>
+      <ul className="feed" tabIndex="0" aria-label="Chat messages">
+        {all.length === 0 && <li>No messages yet.</li>}
+        {all.slice().reverse().map((m) => <li key={m._id || m.id}><strong>{m.name}</strong> {m.text}</li>)}
+      </ul>
+      {token && <TextForm label="Say something" onSend={(text) => api(`${BASE}/chat`, { token, body: { text } })} />}
+    </section>
+  );
+}
+
+export function Ask({ token }) {
+  const [answer, setAnswer] = useState('');
+  return (
+    <section className="card">
+      <h2>Ask the match</h2>
+      <TextForm
+        label="Who is the top scorer?"
+        onSend={async (question) => setAnswer((await api(`${BASE}/ask`, { token, body: { question } })).answer)}
+      />
+      <p role="status">{answer}</p>
+    </section>
+  );
+}
