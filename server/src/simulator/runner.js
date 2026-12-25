@@ -54,4 +54,26 @@ export async function startSimulator() {
     setTimeout(tick, 2500);
   };
   tick();
+  
+export async function startSimulator() {
+  // continue from the newest ball in the database
+  const loadLast = async () => {
+    const last = await Ball.findOne({ matchId: 'demo' }).sort({ seq: -1 }).lean();
+    if (last) {
+      ({ seq, state } = last);
+      bowling = last;
+    }
+  };
+  await loadLast();
+
+  const tick = async () => {
+    try {
+      await bowlNext();
+    } catch (err) {
+      console.error('Simulator:', err.message);
+      if (err.code === 11000) await loadLast().catch(() => {});
+    }
+    setTimeout(tick, 2500);
+  };
+  tick();
 }
