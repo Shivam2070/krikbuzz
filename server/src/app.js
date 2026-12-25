@@ -2,6 +2,8 @@ import express from 'express';
 import cors from 'cors';
 import authRoutes from './routes/auth.js';
 import matchRoutes from './routes/matches.js';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const app = express();
 
@@ -12,6 +14,7 @@ app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/matches', matchRoutes);
+app.use(express.static(dist));
 
 app.use((err, req, res, next) => {
   const status = err.status || 500;
