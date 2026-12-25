@@ -14,6 +14,9 @@ app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/matches', matchRoutes);
+
+// serve the built React app
+const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../client/dist');
 app.use(express.static(dist));
 
 app.use((err, req, res, next) => {
