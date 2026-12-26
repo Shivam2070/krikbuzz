@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLiveMatch } from './useLiveMatch';
 import { Auth, Predictions, Leaderboard, Chat, Ask, Summary } from './Panels';
+import WicketAlerts from './WicketAlerts';
 
 const TABS = ['Commentary', 'Predict', 'Ask', 'Leaderboard', 'Chat'];
 
@@ -69,6 +70,7 @@ export default function App() {
         </section>
       )}
 
+      {token && <WicketAlerts token={token} />}
       <nav className="tabs" aria-label="Match features">
         {TABS.map((t) => (
           <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>{t}</button>
