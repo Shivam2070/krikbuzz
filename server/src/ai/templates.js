@@ -1,4 +1,5 @@
 import { askGemini } from './gemini.js';
+import Pool from '../models/Pool.js';
 
 export function resultText(b) {
   if (b.wicket) return 'WICKET';
@@ -20,6 +21,10 @@ export function templateLine(b) {
 export async function loadPool() {
   let wait = 6 * 60 * 60 * 1000;
   try {
+    // use the lines saved last time, even if Gemini is down now
+    const saved = await Pool.findById('commentary').lean();
+    if (saved) pool = saved.lines;
+
     const reply = await askGemini(
       `You are a cricket commentator. Return only JSON: an object with the keys ${KINDS.join(', ')}. Each value is an array of 8 short lively lines for that ball result. Use {batter} and {bowler} as name placeholders. No digits, milestones, match situation, shot direction, fielders or method of dismissal.`,
       'Write the lines.',
@@ -30,10 +35,11 @@ export async function loadPool() {
       const lines = (data[kind] || []).filter((l) => typeof l === 'string' && !/\d/.test(l));
       if (lines.length) pool[kind] = lines;
     }
+    await Pool.updateOne({ _id: 'commentary' }, { lines: pool }, { upsert: true });
     console.log(`Commentary pool: ${Object.values(pool).flat().length} lines`);
   } catch (err) {
     console.error('Commentary:', err.message);
-    wait = 10 * 60 * 1000; // try again sooner
+    wait = 2 * 60 * 1000; // try again soon
   }
   setTimeout(loadPool, wait);
 }
