@@ -124,3 +124,6 @@ button.link {
   background: none;
   color: #1d4ed8;
 }
+
+header { flex-wrap: wrap; gap: 8px; }
+nav button { padding: 6px 12px; margin: 0 0 0 6px; }

@@ -17,8 +17,7 @@ function usePoll(path, ms) {
   return state;
 }
 
-export function Auth({ onLogin }) {
-  const [signup, setSignup] = useState(false);
+export function Auth({ signup, onLogin, onClose }) {
   const [error, setError] = useState('');
 
   async function submit(e) {
@@ -35,14 +34,12 @@ export function Auth({ onLogin }) {
 
   return (
     <form className="card" onSubmit={submit}>
-      <h2>{signup ? 'Sign up' : 'Log in'} to play and chat</h2>
+      <h2>{signup ? 'Register' : 'Log in'}</h2>
       {signup && <input name="name" placeholder="Name" aria-label="Name" required />}
       <input name="email" type="email" placeholder="Email" aria-label="Email" required />
       <input name="password" type="password" placeholder="Password" aria-label="Password" minLength="6" required />
-      <button>{signup ? 'Sign up' : 'Log in'}</button>
-      <button type="button" className="link" onClick={() => setSignup(!signup)}>
-        {signup ? 'I have an account' : 'Create an account'}
-      </button>
+      <button>{signup ? 'Register' : 'Log in'}</button>
+      <button type="button" className="link" onClick={onClose}>Cancel</button>
       <p role="alert">{error}</p>
     </form>
   );

@@ -8,18 +8,44 @@ const label = (b) =>
 export default function App() {
   const { balls, messages, status } = useLiveMatch();
   const [token, setToken] = useState(localStorage.getItem('token'));
+  const [authMode, setAuthMode] = useState(null); // null, 'login' or 'signup'
+  const last = balls[0];
+
   const login = (t) => {
     localStorage.setItem('token', t);
     setToken(t);
+    setAuthMode(null);
   };
-  const last = balls[0];
+  const logout = () => {
+    localStorage.removeItem('token');
+    setToken(null);
+  };
 
   return (
     <main>
       <header>
         <h1>Krikbuzz Live</h1>
         <span className={`status ${status}`} role="status">{status}</span>
+        <nav aria-label="Account">
+          {token ? (
+            <button onClick={logout}>Log out</button>
+          ) : (
+            <>
+              <button onClick={() => setAuthMode('login')}>Log in</button>
+              <button onClick={() => setAuthMode('signup')}>Register</button>
+            </>
+          )}
+        </nav>
       </header>
+
+      {!token && authMode && (
+        <Auth
+          key={authMode}
+          signup={authMode === 'signup'}
+          onLogin={login}
+          onClose={() => setAuthMode(null)}
+        />
+      )}
 
       {!last ? (
         <p className="card">
@@ -60,7 +86,7 @@ export default function App() {
           <Ask token={token} />
         </>
       ) : (
-        <Auth onLogin={login} />
+        <p className="card">Log in or register to predict, chat and ask the match.</p>
       )}
       <Leaderboard />
       <Chat token={token} messages={messages} status={status} />
