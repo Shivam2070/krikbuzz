@@ -117,7 +117,13 @@ export function Chat({ token, messages, status }) {
     if (status === 'live') api(`${BASE}/chat`).then((d) => setHistory(d.messages)).catch(() => {});
   }, [status]);
 
-  const all = [...history, ...messages.filter((m) => !history.some((h) => h._id === m.id))];
+  const all = [...history, ...messages.filter((m) => !history.some((h) => h._id === m.id))]
+    .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+
+  async function send(text) {
+    const { message } = await api(`${BASE}/chat`, { token, body: { text } });
+    setHistory((h) => [...h, message]);
+  }
 
   return (
     <section className="card">
@@ -126,7 +132,7 @@ export function Chat({ token, messages, status }) {
         {all.length === 0 && <li>No messages yet.</li>}
         {all.slice().reverse().map((m) => <li key={m._id || m.id}><strong>{m.name}</strong> {m.text}</li>)}
       </ul>
-      {token && <TextForm label="Say something" onSend={(text) => api(`${BASE}/chat`, { token, body: { text } })} />}
+            {token && <TextForm label="Say something" onSend={send} />}
     </section>
   );
 }

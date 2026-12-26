@@ -3,9 +3,10 @@ import Ball from '../models/Ball.js';
 import { events } from '../simulator/runner.js';
 
 const clients = new Set();
+export const viewerCount = () => clients.size;
 
 const toMessage = ({ _id, __v, state, updatedAt, ...ball }) => ({
-  type: 'ball', seq: ball.seq, data: JSON.stringify({ type: 'ball', ...ball }),
+  seq: ball.seq, data: JSON.stringify({ type: 'ball', ...ball }),
 });
 
 function send(client, msg) {
@@ -14,22 +15,25 @@ function send(client, msg) {
   client.lastSent = msg.seq;
 }
 
+function broadcast(payload) {
+  const data = JSON.stringify(payload);
+  for (const { ws } of clients) {
+    if (ws.readyState === WebSocket.OPEN) ws.send(data);
+  }
+}
+
 events.on('ball', (ball) => {
-  const msg = toMessage(ball); // built once, sent to everyone
+  const msg = toMessage(ball);
   for (const client of clients) {
     if (client.ready) send(client, msg);
     else client.buffer.push(msg);
   }
 });
 
-export const viewerCount = () => clients.size;
+events.on('chat', ({ _id, name, text, createdAt }) =>
+  broadcast({ type: 'chat', id: _id, name, text, createdAt }));
 
-events.on('commentary', (line) => {
-  const data = JSON.stringify({ type: 'commentary', ...line });
-  for (const { ws } of clients) {
-    if (ws.readyState === WebSocket.OPEN) ws.send(data);
-  }
-});
+events.on('commentary', (line) => broadcast({ type: 'commentary', ...line }));
 
 export function attachWs(server) {
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 1024 });
@@ -63,7 +67,6 @@ export function attachWs(server) {
     }
   });
 
-  // remove dead connections
   setInterval(() => {
     for (const ws of wss.clients) {
       if (!ws.isAlive) { ws.terminate(); continue; }
