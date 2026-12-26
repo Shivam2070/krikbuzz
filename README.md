@@ -28,6 +28,8 @@ Real-time cricket match centre. Live: https://krikbuzz-7408.onrender.com
 
 **Wicket alerts:** logged-in fans can subscribe to Web Push. The server sends a notification on each wicket and removes expired subscriptions.
 
+**Offline scorecard:** a service worker caches the app, and the latest balls are saved in the browser. The app can be installed on a phone.
+
 ## Limits and scaling
 - One server instance. Running two against one database is not supported.
 - If Gemini is down, chat moderation falls back to a small word list.
