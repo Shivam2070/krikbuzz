@@ -139,14 +139,51 @@ export function Chat({ token, messages, status }) {
 
 export function Ask({ token }) {
   const [answer, setAnswer] = useState('');
+  const [heard, setHeard] = useState('');
+  const [listening, setListening] = useState(false);
+  const [error, setError] = useState('');
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  async function ask(question) {
+    const data = await api(`${BASE}/ask`, { token, body: { question } });
+    setAnswer(data.answer);
+    return data.answer;
+  }
+
+  function listen() {
+    const mic = new Recognition();
+    mic.lang = 'en-IN';
+    setError('');
+    setListening(true);
+    mic.onresult = async (e) => {
+      const question = e.results[0][0].transcript;
+      setHeard(question);
+      try {
+        const reply = await ask(question);
+        window.speechSynthesis?.speak(new SpeechSynthesisUtterance(reply));
+      } catch (err) {
+        setError(err.message);
+      }
+    };
+    mic.onerror = () => setError('Could not hear you. Check microphone permission.');
+    mic.onend = () => setListening(false);
+    mic.start();
+  }
+
   return (
     <section className="card">
       <h2>Ask the match</h2>
-      <TextForm
-        label="Who is the top scorer?"
-        onSend={async (question) => setAnswer((await api(`${BASE}/ask`, { token, body: { question } })).answer)}
-      />
+      <TextForm label="Who is the top scorer?" onSend={ask} />
+      {Recognition ? (
+        <button type="button" onClick={listen} disabled={listening}>
+          {listening ? 'Listening…' : '🎤 Ask by voice'}
+        </button>
+      ) : (
+        <p>Voice input isn't supported in this browser.</p>
+      )}
+      {heard && <p>You asked: {heard}</p>}
       <p role="status">{answer}</p>
+      <p role="alert">{error}</p>
     </section>
   );
 }
