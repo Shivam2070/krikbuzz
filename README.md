@@ -26,6 +26,8 @@ Real-time cricket match centre. Live: https://krikbuzz-7408.onrender.com
 
 **Voice Ask:** uses the browser's speech recognition and reads the answer aloud. Browser support varies.
 
+**Wicket alerts:** logged-in fans can subscribe to Web Push. The server sends a notification on each wicket and removes expired subscriptions.
+
 ## Limits and scaling
 - One server instance. Running two against one database is not supported.
 - If Gemini is down, chat moderation falls back to a small word list.
