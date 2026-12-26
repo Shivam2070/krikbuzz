@@ -10,12 +10,16 @@ export function resultText(b) {
 const KINDS = ['no run', 'one run', 'two runs', 'three runs', 'FOUR', 'SIX', 'WICKET', 'wide', 'noball'];
 let pool = {}; // result -> AI-written lines
 
+let lastLine = '';
+
 export function templateLine(b) {
   const lines = pool[resultText(b)];
   // plain line is the backup if Gemini is unavailable
   if (!lines?.length) return `${b.bowler} to ${b.batter}: ${resultText(b)}.`;
-  const line = lines[Math.floor(Math.random() * lines.length)];
-  return line.replaceAll('{batter}', b.batter).replaceAll('{bowler}', b.bowler);
+  const fresh = lines.filter((l) => l !== lastLine);
+  const choices = fresh.length ? fresh : lines;
+  lastLine = choices[Math.floor(Math.random() * choices.length)];
+  return lastLine.replaceAll('{batter}', b.batter).replaceAll('{bowler}', b.bowler);
 }
 
 export async function loadPool() {
