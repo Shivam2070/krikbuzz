@@ -53,5 +53,32 @@ export function useLiveMatch() {
     return () => { stopped = true; clearTimeout(timer); ws?.close(); };
   }, []);
 
-  return { balls, messages, status };
+    const [saved] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('lastBalls')) || [];
+    } catch {
+      return [];
+    }
+  });
+  const [online, setOnline] = useState(navigator.onLine);
+
+  useEffect(() => {
+    if (balls.length) localStorage.setItem('lastBalls', JSON.stringify(balls));
+  }, [balls]);
+
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    return () => {
+      window.removeEventListener('online', update);
+      window.removeEventListener('offline', update);
+    };
+  }, []);
+
+  return {
+    balls: balls.length ? balls : saved,
+    messages,
+    status: online ? status : 'offline',
+  };
 }
