@@ -127,3 +127,9 @@ button.link {
 
 header { flex-wrap: wrap; gap: 8px; }
 nav button { padding: 6px 12px; margin: 0 0 0 6px; }
+
+header { flex-wrap: wrap; gap: 8px; }
+header button { padding: 6px 12px; margin: 0 0 0 6px; }
+.tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; }
+.tabs button { flex: 0 0 auto; margin: 0; padding: 8px 12px; background: white; color: #1d4ed8; }
+.tabs button[aria-pressed="true"] { background: #1d4ed8; color: white; }

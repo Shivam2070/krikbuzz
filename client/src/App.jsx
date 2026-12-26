@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useLiveMatch } from './useLiveMatch';
 import { Auth, Predictions, Leaderboard, Chat, Ask } from './Panels';
 
+const TABS = ['Commentary', 'Predict', 'Ask', 'Leaderboard', 'Chat'];
+
 const label = (b) =>
   b.wicket ? 'W' : b.extraType === 'wide' ? 'Wd' : b.extraType ? 'Nb' : b.runs;
 
@@ -9,6 +11,7 @@ export default function App() {
   const { balls, messages, status } = useLiveMatch();
   const [token, setToken] = useState(localStorage.getItem('token'));
   const [authMode, setAuthMode] = useState(null); // null, 'login' or 'signup'
+  const [tab, setTab] = useState('Commentary');
   const last = balls[0];
 
   const login = (t) => {
@@ -21,12 +24,14 @@ export default function App() {
     setToken(null);
   };
 
+  const needLogin = <p className="card">Please log in or register to use this.</p>;
+
   return (
     <main>
       <header>
         <h1>Krikbuzz Live</h1>
         <span className={`status ${status}`} role="status">{status}</span>
-        <nav aria-label="Account">
+        <div>
           {token ? (
             <button onClick={logout}>Log out</button>
           ) : (
@@ -35,7 +40,7 @@ export default function App() {
               <button onClick={() => setAuthMode('signup')}>Register</button>
             </>
           )}
-        </nav>
+        </div>
       </header>
 
       {!token && authMode && (
@@ -52,44 +57,52 @@ export default function App() {
           {status === 'reconnecting' ? "Can't reach the server. Retrying…" : 'Loading match…'}
         </p>
       ) : (
-        <>
-          <section className="card score" aria-live="polite">
-            <h2>{last.battingTeam}</h2>
-            <p className="runs">
-              {last.score.runs}/{last.score.wickets} <small>({last.score.overs} ov)</small>
-            </p>
-            <p>
-              Run rate {last.score.runRate}
-              {last.score.target && ` · Target ${last.score.target}`}
-            </p>
-          </section>
-
-          <section className="card">
-            <h2>Ball by ball</h2>
-            <ul className="feed" tabIndex="0" aria-label="Ball by ball">
-              {balls.map((b) => (
-                <li key={b.seq}>
-                  <span className="chip">{label(b)}</span>
-                  <span>
-                    <strong>{b.over - 1}.{b.ball}</strong> {b.commentary}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </>
+        <section className="card score" aria-live="polite">
+          <h2>{last.battingTeam}</h2>
+          <p className="runs">
+            {last.score.runs}/{last.score.wickets} <small>({last.score.overs} ov)</small>
+          </p>
+          <p>
+            Run rate {last.score.runRate}
+            {last.score.target && ` · Target ${last.score.target}`}
+          </p>
+        </section>
       )}
 
-      {token ? (
-        <>
-          <Predictions token={token} />
-          <Ask token={token} />
-        </>
-      ) : (
-        <p className="card">Log in or register to predict, chat and ask the match.</p>
-      )}
-      <Leaderboard />
-      <Chat token={token} messages={messages} status={status} />
+      <nav className="tabs" aria-label="Match features">
+        {TABS.map((t) => (
+          <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>{t}</button>
+        ))}
+      </nav>
+
+      <div hidden={tab !== 'Commentary'}>
+        <section className="card">
+          <h2>Ball by ball</h2>
+          <ul className="feed" tabIndex="0" aria-label="Ball by ball">
+            {balls.length === 0 && <li>Waiting for the next ball…</li>}
+            {balls.map((b) => (
+              <li key={b.seq}>
+                <span className="chip">{label(b)}</span>
+                <span>
+                  <strong>{b.over - 1}.{b.ball}</strong> {b.commentary}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+      <div hidden={tab !== 'Predict'}>
+        {token ? <Predictions token={token} /> : needLogin}
+      </div>
+      <div hidden={tab !== 'Ask'}>
+        {token ? <Ask token={token} /> : needLogin}
+      </div>
+      <div hidden={tab !== 'Leaderboard'}>
+        <Leaderboard />
+      </div>
+      <div hidden={tab !== 'Chat'}>
+        <Chat token={token} messages={messages} status={status} />
+      </div>
     </main>
   );
 }
