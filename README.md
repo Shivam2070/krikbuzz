@@ -22,7 +22,10 @@ Real-time cricket match centre. Live: https://krikbuzz-7408.onrender.com
 
 **Predictions:** an over locks before its first ball is saved. A unique database index blocks duplicates. API over numbers start at 1.
 
+**Innings summary:** when an innings ends, code calculates three facts and Gemini rewords them when fans are connected. A rewrite that changes a name or number is rejected.
+
 ## Limits and scaling
 - One server instance. Running two against one database is not supported.
 - If Gemini is down, chat moderation falls back to a small word list.
 - At 100,000 fans the single WebSocket process would likely fail first. Next step: several socket servers fed by Redis pub/sub, with one separate simulator.
+
