@@ -3,7 +3,7 @@ import http from 'node:http';
 import mongoose from 'mongoose';
 import { startSimulator } from './simulator/runner.js';
 import { attachWs } from './ws/hub.js';
-import './ai/commentary.js';
+import { loadPool } from './ai/templates.js';
 
 const PORT = process.env.PORT || 4000;
 
@@ -17,6 +17,7 @@ attachWs(server);
 try {
   await mongoose.connect(process.env.MONGO_URI);
   console.log('MongoDB connected');
+  loadPool(); // no await, so the match starts immediately
   await startSimulator();
   server.listen(PORT, () => console.log(`API on http://localhost:${PORT}`));
 } catch (err) {

@@ -18,7 +18,7 @@ Real-time cricket match centre. Live: https://krikbuzz-7408.onrender.com
 
 **No invented stats:** code calculates every number for "Ask the match". Gemini only helps identify the question type. AI commentary containing digits is rejected.
 
-**Commentary:** each ball gets a template line at once. While fans are connected, Gemini replaces lines once per over, to stay within free limits.
+**Commentary:** Gemini writes a pool of lines for each ball result, refreshed every 6 hours. Each ball gets one at once, filled with its batter and bowler. Lines are reused, to stay within free limits. A plain line is used if Gemini is unavailable.
 
 **Predictions:** an over locks before its first ball is saved. A unique database index blocks duplicates. API over numbers start at 1.
 
