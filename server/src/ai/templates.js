@@ -26,13 +26,16 @@ export async function loadPool() {
     if (saved) pool = saved.lines;
 
     const reply = await askGemini(
-      `You are a cricket commentator. Return only JSON: an object with the keys ${KINDS.join(', ')}. Each value is an array of 8 short lively lines for that ball result. Use {batter} and {bowler} as name placeholders. No digits, milestones, match situation, shot direction, fielders or method of dismissal.`,
+      `You are a cricket commentator. Return only JSON: an object with the keys ${KINDS.join(', ')}. Each value is an array of 8 short lively lines for that ball result. Use {batter} and {bowler} as name placeholders. Every line must contain both {batter} and {bowler}. No digits, milestones, match situation, shot direction, fielders or method of dismissal.`,
       'Write the lines.',
       { maxTokens: 4000, timeout: 30000 }
     );
     const data = JSON.parse(reply.replace(/```json|```/g, '').trim());
     for (const kind of KINDS) {
-      const lines = (data[kind] || []).filter((l) => typeof l === 'string' && !/\d/.test(l));
+      const lines = (data[kind] || []).filter((l) =>
+        typeof l === 'string' && !/\d/.test(l) &&
+        l.includes('{batter}') && l.includes('{bowler}') &&
+        !/field|gap|drive|driven|pull|sweep|edge|tickle|tap|outfield|boundary rope/i.test(l));
       if (lines.length) pool[kind] = lines;
     }
     await Pool.updateOne({ _id: 'commentary' }, { lines: pool }, { upsert: true });
