@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLiveMatch } from './useLiveMatch';
-import { Auth, Predictions, Leaderboard, Chat, Ask } from './Panels';
+import { Auth, Predictions, Leaderboard, Chat, Ask, Summary } from './Panels';
 
 const TABS = ['Commentary', 'Predict', 'Ask', 'Leaderboard', 'Chat'];
 
@@ -76,6 +76,7 @@ export default function App() {
       </nav>
 
       <div hidden={tab !== 'Commentary'}>
+        <Summary />
         <section className="card">
           <h2>Ball by ball</h2>
           <ul className="feed" tabIndex="0" aria-label="Ball by ball">

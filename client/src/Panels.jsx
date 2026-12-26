@@ -150,3 +150,16 @@ export function Ask({ token }) {
     </section>
   );
 }
+
+export function Summary() {
+  const { data } = usePoll(`${BASE}/summary`, 10000);
+  if (!data?.summary) return null;
+  return (
+    <section className="card">
+      <h2>Innings summary: {data.summary.team}</h2>
+      <ul>
+        {data.summary.highlights.map((h) => <li key={h}>{h}</li>)}
+      </ul>
+    </section>
+  );
+}

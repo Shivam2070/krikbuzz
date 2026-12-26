@@ -9,6 +9,8 @@ import { bowlNext, openOver, events } from '../simulator/runner.js';
 import { BUCKETS } from '../predictions/scoring.js';
 import { allowRate, isAbusive } from '../chat/guard.js';
 import { askMatch } from '../ai/ask.js';
+import Summary from '../models/Summary.js';
+import '../ai/summary.js';
 
 const router = Router();
 const HIDDEN = '-_id -state -__v -updatedAt';
@@ -121,6 +123,11 @@ router.post('/:id/ask', requireAuth, async (req, res) => {
     return res.status(429).json({ error: 'Too many questions, wait a few seconds' });
   }
   res.json({ answer: await askMatch(question) });
+});
+
+router.get('/:id/summary', async (req, res) => {
+  const summary = await Summary.findOne({ matchId: 'demo' }).sort({ createdAt: -1 }).lean();
+  res.json({ summary });
 });
 
 export default router;
