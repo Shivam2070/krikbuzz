@@ -9,6 +9,10 @@ let state = newState();
 let queue = Promise.resolve();
 let bowling = null; // the latest over that has started
 
+export const isSimulator = () => process.env.SIMULATOR !== 'off';
+export const followOver = (ball) => { bowling = ball; };
+export const follow = (ball) => { ({ seq, state } = ball); bowling = ball; };
+
 export function openOver() {
   const { cycle, innings } = state;
   if (!bowling || bowling.cycle !== cycle || bowling.innings !== innings) {
@@ -21,6 +25,7 @@ export function openOver() {
 async function saveNextBall() {
   const result = playBall(state, randomOutcome());
   bowling = result.ball;
+  events.emit('bowling', result.ball);
   const doc = await Ball.create({
     ...result.ball,
     commentary: templateLine(result.ball),
@@ -37,6 +42,9 @@ async function saveNextBall() {
 
 // one ball at a time, even if the timer and an admin call together
 export function bowlNext() {
+  if (!isSimulator()) {
+    return Promise.reject(Object.assign(new Error('Use the primary server'), { status: 409 }));
+  }
   const job = queue.then(saveNextBall);
   queue = job.catch(() => {});
   return job;
@@ -53,6 +61,7 @@ async function loadLast() {
 
 export async function startSimulator() {
   await loadLast();
+  if (!isSimulator()) return;
 
   const tick = async () => {
     try {

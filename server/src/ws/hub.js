@@ -1,6 +1,7 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import Ball from '../models/Ball.js';
 import { events } from '../simulator/runner.js';
+import { bus } from '../realtime/bus.js';
 
 const clients = new Set();
 export const viewerCount = () => clients.size;
@@ -22,7 +23,7 @@ function broadcast(payload) {
   }
 }
 
-events.on('ball', (ball) => {
+bus.on('ball', (ball) => {
   const msg = toMessage(ball);
   for (const client of clients) {
     if (client.ready) send(client, msg);
@@ -30,10 +31,9 @@ events.on('ball', (ball) => {
   }
 });
 
-events.on('chat', ({ _id, name, text, createdAt }) =>
+bus.on('chat', ({ _id, name, text, createdAt }) =>
   broadcast({ type: 'chat', id: _id, name, text, createdAt }));
 
-events.on('commentary', (line) => broadcast({ type: 'commentary', ...line }));
 
 export function attachWs(server) {
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 1024 });

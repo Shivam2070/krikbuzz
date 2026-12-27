@@ -30,6 +30,8 @@ Real-time cricket match centre. Live: https://krikbuzz-7408.onrender.com
 
 **Offline scorecard:** a service worker caches the app, and the latest balls are saved in the browser. The app can be installed on a phone.
 
+**Scaling (G1):** with `REDIS_URL` set, one primary creates balls and publishes them through Redis pub/sub. Followers (`SIMULATOR=off`) forward them to their own fans. Chat rate limits are counted per server.
+
 ## Limits and scaling
 - One server instance. Running two against one database is not supported.
 - If Gemini is down, chat moderation falls back to a small word list.
