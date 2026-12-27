@@ -1,39 +1,35 @@
 # Krikbuzz Live
+Real-time cricket match centre.
+**Live:** https://krikbuzz-7408.onrender.com
 
-Real-time cricket match centre. Live: https://krikbuzz-7408.onrender.com
+## Test logins
+| Role | Email | Password |
+|---|---|---|
+| Fan | fan@test.com | fan12345 |
+| Admin | admin@krikbuzz.com | KrikDemo2026 |
 
-**Stack:** React, Express, ws, MongoDB Atlas, Gemini.
-
-## Run locally
-1. In `server/.env` set `MONGO_URI`, `JWT_SECRET`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
+## Setup
+1. Copy `server/.env.example` to `server/.env` and fill it in.
 2. `cd server && npm install && node src/seedAdmin.js && npm run dev`
-3. `cd client && npm install && npm run dev`
+3. In another terminal: `cd client && npm install && npm run dev`
 
-## Tests
-- `npm test` in `server` runs unit tests. Set `BASE_URL` to add contract tests.
-- `node scripts/loadTest.js <ws-url>` checks 50 clients and replay.
+Tests: `npm test` in `server` (set `BASE_URL` for contract tests). Load test: `node scripts/loadTest.js <ws-url>`.
 
-## Design
-**Reconnect:** every ball has an increasing `seq`. A client reconnects with its last `seq`. The server buffers new balls, sends missed ones from the database, then the buffer, skipping duplicates.
+## Feature status
+| Feature | Status |
+|---|---|
+| M1 Auth and roles | Done |
+| M2 Live feed and scorecard | Done |
+| M3 Realtime and replay | Done |
+| M4 Predictions and leaderboard | Done |
+| M5 Chat, rate limit, moderation | Done |
+| M6 AI commentary and Ask | Done. Commentary reuses AI-written lines; Ask covers common questions |
+| M7 Mobile UI and accessibility basics | Done |
+| G1 Redis scaling | Tested locally with two servers; live runs one |
+| G2 Innings summary | Done |
+| Bonus: wicket push, offline PWA, voice Ask | Done |
 
-**No invented stats:** code calculates every number for "Ask the match". Gemini only helps identify the question type. AI commentary containing digits is rejected.
-
-**Commentary:** Gemini writes a pool of lines for each ball result, refreshed every 6 hours. Each ball gets one at once, filled with its batter and bowler. Lines are reused, to stay within free limits. A plain line is used if Gemini is unavailable.
-
-**Predictions:** an over locks before its first ball is saved. A unique database index blocks duplicates. API over numbers start at 1.
-
-**Innings summary:** when an innings ends, code calculates three facts and Gemini rewords them when fans are connected. A rewrite that changes a name or number is rejected.
-
-**Voice Ask:** uses the browser's speech recognition and reads the answer aloud. Browser support varies.
-
-**Wicket alerts:** logged-in fans can subscribe to Web Push. The server sends a notification on each wicket and removes expired subscriptions.
-
-**Offline scorecard:** a service worker caches the app, and the latest balls are saved in the browser. The app can be installed on a phone.
-
-**Scaling (G1):** with `REDIS_URL` set, one primary creates balls and publishes them through Redis pub/sub. Followers (`SIMULATOR=off`) forward them to their own fans. Chat rate limits are counted per server.
-
-## Limits and scaling
-- One server instance. Running two against one database is not supported.
-- If Gemini is down, chat moderation falls back to a small word list.
-- At 100,000 fans the single WebSocket process would likely fail first. Next step: several socket servers fed by Redis pub/sub, with one separate simulator.
-
+## AI usage log
+- **Claude (AI assistant):** generated most of the code and documentation, step by step, and helped debug.
+- **Me:** created the project files, ran and tested them, set up MongoDB, Redis and Render, deployed, and chose features such as the tab layout and free AI approach.
+- **Gemini (inside the app):** commentary lines, question classification, chat moderation and innings highlights.
