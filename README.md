@@ -30,6 +30,6 @@ Tests: `npm test` in `server` (set `BASE_URL` for contract tests). Load test: `n
 | Bonus: wicket push, offline PWA, voice Ask | Done |
 
 ## AI usage log
-- **Claude (AI assistant):** generated most of the code and documentation, step by step, and helped debug.
-- **Me:** created the project files, ran and tested them, set up MongoDB, Redis and Render, deployed, and chose features such as the tab layout and free AI approach.
-- **Gemini (inside the app):** commentary lines, question classification, chat moderation and innings highlights.
+- **Claude (AI assistant):** used to generate some backend code, draft docs and debug.
+- **My work:** set up frontend and some backend and integrated the project, ran and tested each feature, reported bugs, configured MongoDB and Render, deployed it, and chose changes such as the tab layout and free AI approach.
+- **Gemini (inside the app):** commentary, question classification, moderation and innings highlights.
